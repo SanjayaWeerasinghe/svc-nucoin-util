@@ -1,0 +1,8 @@
+{
+    "name": "svc-nucoin-util",
+    "script": "/root/.nvm/versions/node/v18.20.8/bin/node",
+    "args": "-r esm --unhandled-rejections=warn app.js",
+    "env": {
+        "NODE_ENV": "production"
+    }
+}

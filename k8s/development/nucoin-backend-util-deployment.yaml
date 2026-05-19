@@ -1,0 +1,185 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nucoin-backend-service-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      component: nucoin-backend-service
+  template:
+    metadata:
+      labels:
+        component: nucoin-backend-service
+    spec:
+      volumes:
+      - name: kyc-pv-claim-storage
+        persistentVolumeClaim:
+          claimName: kyc-pv-claim
+      containers:
+        - name: nucoin-backend-service
+          image: 552230012237.dkr.ecr.ap-southeast-2.amazonaws.com/svc-nucoin-util:BITBUCKET_COMMIT
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PORT
+              value: '8000'
+            - name: NODE_ENV
+              value: 'development'
+            # - name: CUSTOMER_DB_DATABASE_NAME
+            #   value: customer_db_dev
+            # - name: DB_HOST
+            #   value: database-1.cluster-c6igmdtt6ub8.ap-southeast-2.rds.amazonaws.com
+            # - name: CUSTOMER_DB_USER
+            #   value: customer_db_user_dev
+            # - name: CUSTOMER_DB_PASSWORD
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: customerdbpwd
+            #       key: CUSTOMER_DB_PASSWORD
+            # - name: TWILIO_ACCOUNT_SID
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: twilioaccount
+            #       key: TWILIO_ACCOUNT_SID
+            # - name: TWILIO_AUTH_TOKEN
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: twilioaccount
+            #       key: TWILIO_AUTH_TOKEN
+            # - name: TWILIO_PHONE_NUMBER
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: twilioaccount
+            #       key: TWILIO_PHONE_NUMBER
+            # - name: KYC_DB_USER
+            #   value: ai_kyc_db_user_dev
+            # - name: KYC_DB_DATABASE_NAME
+            #   value: ai_kyc_db_dev
+            # - name: KYC_DB_PASSWORD
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: kycdbuser
+            #       key: KYC_DB_PASSWORD
+            # - name: BLOCKCHAIN_DB_BACKOFFICE_DB_USER
+            #   value: back_office_admin_db_user_dev
+            # - name: BLOCKCHAIN_DB_BACKOFFICE_DB_DATABASE
+            #   value: blockchain_db_dev
+            # - name: BLOCKCHAIN_DB_BACKOFFICE_DB_PASSWORD
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: blockchainbackofficedb
+            #       key: BLOCKCHAIN_DB_BACKOFFICE_DB_PASSWORD
+            # - name: BACKOFFICE_DB_USER
+            #   value: back_office_db_user_dev
+            # - name: BACKOFFICE_DB_DATABASE_NAME
+            #   value: back_office_platform_db_dev
+            # - name: BACKOFFICE_DB_PASSWORD
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: backofficesbpassword
+            #       key: BACKOFFICE_DB_PASSWORD
+            # - name: PAYMENT_DB_USER
+            #   value: payment_platform_db_user_dev
+            # - name: PAYMENT_DB_DATABASE_NAME
+            #   value: payment_platform_db_dev
+            # - name: PAYMENT_DB_PASSWORD
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: paymentdbpassword
+            #       key: PAYMENT_DB_PASSWORD
+            # - name: AWS_S3_BUCKET_NAME
+            #   value: '954958416214-nuc-kyc'
+            # - name: S3_BUCKET_NAME
+            #   value: '954958416214-nuc-kyc'
+            # - name: S3_BUCKET_ACCESS_KEY_ID
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: s3credentials
+            #       key: S3_BUCKET_ACCESS_KEY_ID
+            # - name: AWS_ACCESS_KEY_ID
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: s3credentials
+            #       key: S3_BUCKET_ACCESS_KEY_ID
+            # - name: AWS_SECRET_ACCESS_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: s3credentials
+            #       key: S3_BUCKET_SECRET_ACCESS_KEY
+            # - name: AWS_S3_BUCKET_NAME
+            #   value: '954958416214-nuc-kyc'
+            # - name: S3_BUCKET_NAME
+            #   value: '954958416214-nuc-kyc'
+            # - name: S3_BUCKET_ACCESS_KEY_ID
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: s3credentials
+            #       key: S3_BUCKET_ACCESS_KEY_ID
+            # - name: AWS_ACCESS_KEY_ID
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: s3credentials
+            #       key: S3_BUCKET_ACCESS_KEY_ID
+            # - name: AWS_SECRET_ACCESS_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: s3credentials
+            #       key: S3_BUCKET_SECRET_ACCESS_KEY
+            # - name: S3_BUCKET_NAME
+            #   value: nuc-kyc
+            # - name: S3_BUCKET_ACCESS_KEY_ID
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: s3credentials
+            #       key: S3_BUCKET_ACCESS_KEY_ID
+            # - name: S3_BUCKET_SECRET_ACCESS_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: s3credentials
+            #       key: S3_BUCKET_SECRET_ACCESS_KEY
+            # - name: S3_BUCKET_SECRET_ACCESS_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: s3credentials
+            #       key: S3_BUCKET_SECRET_ACCESS_KEY
+            # - name: ADMIN_TOKEN_SECRET_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: jwtsecrets
+            #       key: ADMIN_TOKEN_SECRET_KEY
+            # - name: OTHER_ADMIN_TOKEN_SECRET_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: jwtsecrets
+            #       key: OTHER_ADMIN_TOKEN_SECRET_KEY
+            # - name: OTHER_ADMIN_TOKEN_2_SECRET_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: jwtsecrets
+            #       key: OTHER_ADMIN_TOKEN_2_SECRET_KEY
+            # - name: ADMIN_PANEL_PWD_ENC_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: jwtsecrets
+            #       key: ADMIN_PANEL_PWD_ENC_KEY
+            # - name: BLOCKCHAIN_DB_USER
+            #   value: bc_db_user_dev
+            # - name: BLOCKCHAIN_DB_DATABASE_NAME
+            #   value: blockchain_db_dev
+            # - name: BLOCKCHAIN_DB_PASSWORD
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: blockchaindbpassword
+            #       key: BLOCKCHAIN_DB_PASSWORD
+            # - name: USER_SERVICES_API_URL
+            #   value: 'https://dev.usiwalletapi.nucoin.net.au'
+            # - name: BACKEND_URL
+            #   value: 'https://apitest.nucoin.net.au'
+            # - name: NET_URL
+            #   value: 'wss://ws.nucoin.com.au'
+          volumeMounts:
+            - mountPath: "/usr/src/app/uploads"
+              name: kyc-pv-claim-storage
+      imagePullSecrets:
+        - name: docker-access-token

@@ -1,0 +1,59 @@
+image: atlassian/default-image:2
+
+pipelines:
+  branches:
+    release/*:
+      - step:
+          name: "Build and push"
+          size: 1x
+          services:
+            - docker
+          script:
+            - apt-get update && apt-get install -y awscli
+            - apt-get update && apt-get install -y apt-transport-https ca-certificates curl
+            - curl -fsSLo /usr/share/keyrings/kubernetes-archive-keyring.gpg https://packages.cloud.google.com/apt/doc/apt-key.gpg
+            - echo "deb [signed-by=/usr/share/keyrings/kubernetes-archive-keyring.gpg] https://apt.kubernetes.io/ kubernetes-xenial main" | tee /etc/apt/sources.list.d/kubernetes.list
+            # - apt-get update && apt-get install -y --allow-unauthenticated kubectl
+            - curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.23.15/2023-01-11/bin/linux/amd64/kubectl
+            - chmod +x ./kubectl
+            - mkdir -p $HOME/bin && cp ./kubectl $HOME/bin/kubectl && export PATH=$PATH:$HOME/bin
+            - aws configure set aws_access_key_id ${ACCESS_ID_DEV}
+            - aws configure set aws_secret_access_key ${ACCESS_SECRET_DEV}
+            - aws configure set default.region "ap-southeast-2"
+            - IMAGE="svc-nucoin-util:${BITBUCKET_COMMIT}"
+            - aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin 868663323311.dkr.ecr.ap-southeast-2.amazonaws.com
+            - docker build -t ${IMAGE} . -f Dockerfile 
+            - docker tag ${IMAGE} 868663323311.dkr.ecr.ap-southeast-2.amazonaws.com/${IMAGE}
+            - docker push 868663323311.dkr.ecr.ap-southeast-2.amazonaws.com/${IMAGE}
+            - aws eks --region ap-southeast-2 update-kubeconfig --name eks-nucoin-cluster
+            - cd k8s/production  && sed -ie "s/BITBUCKET_COMMIT/$(echo $BITBUCKET_COMMIT)/g" nucoin-backend-util-deployment.yaml
+            - kubectl apply -f nucoin-backend-util-deployment.yaml
+    # development:
+    #   - step:
+    #       name: "Build and push"
+    #       size: 1x
+    #       services:
+    #         - docker
+    #       script:
+    #         - apt-get update && apt-get install -y awscli
+    #         - apt-get update && apt-get install -y apt-transport-https ca-certificates curl
+    #         - curl -fsSLo /usr/share/keyrings/kubernetes-archive-keyring.gpg https://packages.cloud.google.com/apt/doc/apt-key.gpg
+    #         - echo "deb [signed-by=/usr/share/keyrings/kubernetes-archive-keyring.gpg] https://apt.kubernetes.io/ kubernetes-xenial main" | tee /etc/apt/sources.list.d/kubernetes.list
+    #         - curl -LO https://storage.googleapis.com/kubernetes-release/release/v1.23.6/bin/linux/amd64/kubectl
+    #         - chmod +x ./kubectl
+    #         - mv ./kubectl /usr/local/bin/kubectl
+    #         - aws configure set aws_access_key_id ${ACCESS_ID_DEV}
+    #         - aws configure set aws_secret_access_key ${ACCESS_SECRET_DEV}
+    #         - aws configure set default.region "ap-southeast-2"
+    #         - IMAGE="svc-nucoin-util:${BITBUCKET_COMMIT}"
+    #         - aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin 552230012237.dkr.ecr.ap-southeast-2.amazonaws.com
+    #         - docker build -t ${IMAGE} . -f Dockerfile 
+    #         - docker tag ${IMAGE} 552230012237.dkr.ecr.ap-southeast-2.amazonaws.com/${IMAGE}
+    #         - docker push 552230012237.dkr.ecr.ap-southeast-2.amazonaws.com/${IMAGE}
+    #         - aws eks --region ap-southeast-2 update-kubeconfig --name eks-development-cluster 
+    #         - cd k8s/development && sed -ie "s/BITBUCKET_COMMIT/$(echo $BITBUCKET_COMMIT)/g" nucoin-backend-util-deployment.yaml
+    #         - kubectl apply -f nucoin-backend-util-deployment.yaml
+definitions:
+  services:
+    docker:
+      memory: 3072

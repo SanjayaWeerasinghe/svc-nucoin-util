@@ -1,0 +1,15 @@
+{
+    "Address": "MultiAddress",
+    "LookupSource": "MultiAddress",
+    "PeerId": "(Vec<u8>)",
+    "CoinInfo": {
+      "name": "Vec<u8>",
+      "ticker": "Vec<u8>",
+      "initial_supply": "u128",
+      "total_supply": "u128",
+      "decimals": "u8",
+      "coin_owner": "AccountId",
+      "is_freezed": "bool",
+      "fee": "u128"
+    }
+  }
